@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>입주민 생활안내 챗봇</title>
+<meta name="description" content="신봉마을엘지자이1차 입주민 생활안내 챗봇 — 관리비, 이사, 층간소음, 반려동물, 공사 신고, 관리규약 조문 검색">
+<meta property="og:title" content="신봉마을LG자이1차 생활안내 챗봇">
+<meta property="og:description" content="관리비·이사·층간소음·반려동물 안내와 관리규약(2025. 12. 17. 제13차 개정) 조문 검색">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="아파트 입주민용 생활안내 챗봇 페이지입니다. 관리구역, 분리수거, 주차, 공용시설, 관리비, 민원 같은 질문을 입력하면 등록된 Q&A에서 답을 찾아 메신저 말풍선으로 보여줍니다. 모바일 채팅 화면처럼 생긴 FAQ 검색 도구입니다.">
+
+<style>
+  :root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e5e7eb;--pri:#2457c5;--pri-soft:#e8eefb;--warn:#b45309;--warn-soft:#fef3e2}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121417;--card:#1c1f24;--ink:#e8eaed;--sub:#9aa0a6;--line:#2c3036;--pri:#7aa2f7;--pri-soft:#22304d;--warn:#f0b35a;--warn-soft:#3a2c17}}
+  :root[data-theme=dark]{color-scheme:dark;--bg:#121417;--card:#1c1f24;--ink:#e8eaed;--sub:#9aa0a6;--line:#2c3036;--pri:#7aa2f7;--pri-soft:#22304d;--warn:#f0b35a;--warn-soft:#3a2c17}
+  :root{--on-pri:#fff}:root[data-theme=dark]{--on-pri:#0d1320}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--on-pri:#0d1320}}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55}
+  .app{max-width:640px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+  header{padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:17px}
+  header p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+  #log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+  .bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
+  .me{background:var(--pri);color:var(--on-pri);align-self:flex-end;border-top-right-radius:4px}
+  .bot .cat{display:inline-block;font-size:12px;color:var(--pri);background:var(--pri-soft);padding:1px 8px;border-radius:99px;margin-bottom:6px}
+  .bot.none{background:var(--warn-soft);border-color:transparent}
+  .bot .src{display:block;margin-top:8px;font-size:12px;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:100%}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+  .chip:active{background:var(--pri-soft)}
+  form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+  input{flex:1;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);outline:none}
+  input:focus{border-color:var(--pri)}
+  button.send{border:0;background:var(--pri);color:var(--on-pri);font-size:15px;padding:0 18px;border-radius:99px;cursor:pointer}
+  .notice{font-size:12px;color:var(--sub);text-align:center;padding:6px 16px;background:var(--card);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bot{position:relative;margin-left:40px}
+  .bot::before,.bot::after{content:"";position:absolute;left:-40px;top:0;width:32px;height:32px;border-radius:50%}
+  .bot::before{background:var(--pri)}
+  .bot::after{background:var(--on-pri);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='8' width='16' height='11' rx='3'/%3E%3Cpath d='M12 4v4M2 13v2M22 13v2'/%3E%3Ccircle cx='12' cy='3.5' r='1'/%3E%3Ccircle cx='9' cy='13.5' r='1.3' fill='black'/%3E%3Ccircle cx='15' cy='13.5' r='1.3' fill='black'/%3E%3C/svg%3E") center/19px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='8' width='16' height='11' rx='3'/%3E%3Cpath d='M12 4v4M2 13v2M22 13v2'/%3E%3Ccircle cx='12' cy='3.5' r='1'/%3E%3Ccircle cx='9' cy='13.5' r='1.3' fill='black'/%3E%3Ccircle cx='15' cy='13.5' r='1.3' fill='black'/%3E%3C/svg%3E") center/19px no-repeat}
+  .chips{margin-left:40px}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .msg,.chip{animation:pop .32s cubic-bezier(.2,.8,.3,1) both}
+  .typing{display:flex;gap:5px;align-items:center;padding:14px 16px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--sub);animation:blink 1s infinite ease-in-out}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .thumb{display:block;margin-top:8px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;position:relative;width:100%;max-width:300px}
+  .thumb img{display:block;width:100%;height:auto}
+  .thumb span{position:absolute;right:6px;bottom:6px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:99px}
+  #lb{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;animation:fade .2s ease-out}
+  #lb[hidden]{display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #lbs{flex:1;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+  #lbi{max-width:100%;max-height:100%;background:#fff;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+  .lbbar{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));color:#fff}
+  .lbbar p{flex:1;margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbbar button{min-width:44px;height:44px;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}
+  .lbtop{display:flex;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top)) 12px 0}
+  .lbtop button{height:44px;padding:0 16px;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer}
+  /* 관리규약 조문 카드 */
+  .rule{width:88%}
+  .rule .arth{display:block;font-weight:700;margin:2px 0 6px}
+  .rule .artb{white-space:normal}
+  .rule .artb p{margin:0 0 6px}
+  .rule .artb p.l1{padding-left:1em}.rule .artb p.l2{padding-left:2em}
+  .rule .artb p.gap{color:var(--sub);text-align:center;margin:2px 0 6px}
+  .rule .artb pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px}
+  .rule mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
+  .bot .ref{color:var(--pri);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+  .rule .more{display:block;margin-top:6px;border:1px solid var(--line);background:var(--bg);color:var(--pri);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+  .bot .src a{color:inherit}
+  .chip.r{border-color:var(--pri-soft);background:var(--pri-soft)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="title">입주민 생활안내 챗봇</h1>
+    <p id="subtitle">관리구역·공용시설·관리규약 안내</p>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <div id="lb" hidden role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+  <div class="lbtop"><button type="button" id="lbx">닫기 ✕</button></div>
+  <div id="lbs"><img id="lbi" alt=""></div>
+  <div class="lbbar"><p id="lbc"></p><button type="button" id="lbm" aria-label="축소">−</button><button type="button" id="lbr" aria-label="원래 크기">1:1</button><button type="button" id="lbp" aria-label="확대">+</button></div>
+</div>
+<div class="notice" id="notice">질문은 개선을 위해 기록됩니다 · 개인정보 입력 금지</div>
+  <form id="f" autocomplete="off">
+    <input id="q" type="text" placeholder="예) 분리수거 요일, 제90조, 층간소음 규약" maxlength="200" aria-label="질문 입력">
+    <button class="send" type="submit">보내기</button>
+  </form>
+</div>
+
+<script src="rules.js"></script>
+<script src="rule-search.js"></script>
+<script>
+/* ===================== 설정 (여기만 수정) ===================== */
+const CONFIG = {
+  aptName: "신봉마을LG자이1차",                  // 단지명
+  officeContact: "관리사무소 031-276-1191",
+  usesGenAI: false,                            // 생성형 AI 연동 시 true → AI기본법 제31조 사전고지·생성물 표시 자동 적용
+  logEndpoint: "",                              // 구글 Apps Script 웹앱 URL (비워두면 기록 안 함)
+  updated: "2026-12-14",                         // Q&A 최종 수정일
+  rulesPdf: "data/rules-2025-13.pdf"             // 관리규약 원문 PDF (비워두면 링크 숨김)
+};
+
+/* ===================== Q&A 데이터 =====================
+   id: 고유번호 / cat: 분류 / q: 대표 질문 / k: 검색 키워드(동의어 포함) / a: 답변 / src: 근거
+   img(선택): {src, alt} — 배치도 등 그림을 붙일 때
+   ※ 관리규약에서 확인된 내용만 적었습니다. 관리사무소 확인이 필요한 항목은 '확인필요.md' 참고 */
+const FAQ = [
+  {id:"A12",cat:"연락처",q:"관리사무소 연락처는?",k:["관리사무소","관리실","관리소","전화","전화번호","연락처","전화번호"],
+   a:"관리사무소 전화는 031-276-1191~2입니다.\n주소: 경기도 용인시 수지구 신봉2로 26 신봉마을엘지자이1차 관리사무소",src:"관리규약 표지·제2조"},
+  {id:"A01",cat:"단지정보",q:"우리 단지 규모·관리구역은?",k:["관리구역","구역","담당","미화","경비","경비실","초소","동별","세대수","몇세대","규모"],
+   a:"우리 단지는 24개 동(101~124동), 1,990세대, 출입구 51곳이며 경비실은 16곳입니다. 주차장은 3,112대(지하 3,007대·지상 105대), 승강기는 57대입니다.\n동별 담당 경비실과 미화 구역은 관리사무소에 문의해 주세요.",src:"관리규약 별표 1 (관리대상물)"},
+  {id:"A05",cat:"관리비",q:"관리비 납부기한·연체료는?",k:["관리비","고지서","납부","납부기한","자동이체","연체","연체료","미납","장기수선","부과","언제까지"],
+   a:"· 산정기간: 매월 1일~말일 (전기·수도·가스 사용료는 공급자 약관 기준)\n· 납부기한: 다음 달 27일 (공휴일이면 다음 첫 영업일)\n· 연체료: 기한을 넘기면 연 10%를 날짜별로 계산해 더합니다.\n  (가산금 = 미납액 × 연체일수 ÷ 365 × 10%)\n· 항목별 부과내역은 K-apt(공동주택관리정보시스템)에서도 볼 수 있습니다.",src:"관리규약 제75조·제76조·제78조"},
+  {id:"A15",cat:"이사",q:"이사(전출·전입) 때 할 일은?",k:["이사","이삿날","이사날","이삿짐","이사갈","이사할","전출","전입","이사가","이사와","이사오","입주자명부","명부","사다리차","엘리베이터예약","승강기예약","엘베예약","이삿짐","퇴거","중간정산","예치금","관리비예치금"],
+   a:"[전출] 관리비는 전출하는 날까지 내는 것이 원칙입니다. 관리사무소에 정산을 요청하면 전출일 기준으로 정산합니다.\n· 전기·수도 등 검침이 되는 항목: 검침 값으로 정산\n· 나머지: 최근 3개월 평균 관리비 ÷ 그 달 일수 × 거주일수 × 1.05\n소유자는 매도할 때 관리비예치금을 돌려받습니다. 미납액이 있으면 정산한 뒤 남은 금액을 받습니다.\n[전입] 입주하면 바로 입주자명부를 작성해 관리사무소에 내야 합니다.\n이삿짐 차량·승강기 사용 예약은 관리사무소에 문의해 주세요.",src:"관리규약 제9조·제67조·제76조"},
+  {id:"A06",cat:"민원",q:"누수·고장은 누가 고치나요?",k:["민원","누수","물샘","물이새","고장","수리","하자","접수","멈췄","갇혔","정전","배상"],
+   a:"· 세대 안(전유부분)은 각 세대가 책임지고 비용을 냅니다.\n· 복도·계단·승강기 같은 공용부분은 관리사무소가 관리하며, 비용은 관리비에서 나갑니다.\n· 우리 집 누수로 다른 세대나 공용부분에 피해가 났다면 관리사무소의 복구 작업에 협조하고 손해를 배상해야 합니다.\n· 관리사무소가 점검·수리를 위해 세대에 들어가야 할 때는 특별한 이유 없이 거부할 수 없습니다.\n고장·누수 신고는 관리사무소(031-276-1191~2)로 해 주세요.",src:"관리규약 제13조·제14조·제85조·제86조"},
+  {id:"A08",cat:"생활",q:"층간소음 규칙과 신고 방법은?",k:["층간소음","소음","이웃","분쟁","뛰는","발소리","윗집","아랫집","쿵쿵","밤에"],
+   a:"[밤 10시~아침 6시 금지] 뛰기·문 세게 닫기, 망치질·가구 끌기, 악기 연주, 운동기구 사용, 애완동물이 짖도록 두기\n[같은 시간대 자제] 세탁·청소, 큰 TV·오디오 소리, 주방·샤워 소음\n\n[피해 신고 절차]\n① 관리사무소에 알리면 상대 세대에 중단을 요청하거나 차음 조치를 권고합니다.\n② 계속되면 층간소음관리위원회가 10일 이내에 회의를 열어 조정합니다.\n③ 그래도 해결되지 않으면 시·군 공동주택관리분쟁조정위원회나 경기도 환경분쟁조정위원회에 신청할 수 있습니다.\n층간소음 이웃사이센터(1661-2642)에서도 상담받을 수 있습니다.",src:"관리규약 제90조·제93조"},
+  {id:"A11",cat:"생활",q:"흡연·간접흡연은 어떻게 하나요?",k:["흡연","흡연구역","담배","흡연장","금연","전자담배","간접흡연","담배냄새"],
+   a:"발코니·화장실 등 세대 안에서 피우는 담배로 이웃에게 피해를 주지 않도록 해야 합니다.\n간접흡연 피해를 입으면 관리사무소에 알려 주세요. 관리사무소가 사실을 확인한 뒤 흡연 세대에 중단을 권고하며, 해당 세대는 이 권고에 협조해야 합니다.\n단지 내 지정 흡연구역 위치는 관리사무소 공고를 확인해 주세요.",src:"관리규약 제94조"},
+  {id:"A13",cat:"생활",q:"반려동물을 키우려면?",k:["반려동물","반려견","강아지","고양이","애완","애완동물","애완견","가축","짖","사육","펫"],
+   a:"관리규약상 반려동물(가축) 사육은 이웃 동의가 필요합니다.\n· 같은 통로(계단식) 입주자등의 과반수에게 서면 동의를 받습니다.\n· 바로 위·아래층처럼 직접 영향을 받는 이웃 세대의 동의는 꼭 받아야 합니다.\n· 장애인 보조견은 동의가 필요 없습니다.\n· 밤 10시~아침 6시에 반려동물이 짖도록 두면 안 됩니다.\n입주자명부에 사육 여부와 종류도 적어 주세요.",src:"관리규약 제57조 제3호·제90조"},
+  {id:"A07",cat:"공사",q:"인테리어 공사 신고는 어떻게 하나요?",k:["인테리어","공사","리모델링","신고","동의서","확장","발코니확장","수리공사","행위허가","도배","공사소음","공사시간","공사가능"],
+   a:"발코니 확장 등 인테리어 공사를 할 때는 '입주자등 동의서'(관리규약 별지 제30호)에 공사범위, 시공자, 공사기간, 소음 나는 공정일을 적고 이웃 세대의 서명을 받습니다. 그다음 관리사무소의 검인을 받아야 합니다.\n공사 중 스프링클러·감지기 같은 소방시설을 잠시 떼야 한다면 관리사무소에 신고하고, 공사가 끝나면 기준에 맞게 원래대로 설치해야 합니다.\n허용 공사 시간과 승강기 보호 조치는 관리사무소에 확인해 주세요.",src:"관리규약 제57조 제8·9호, 제85조"},
+  {id:"A16",cat:"공사",q:"에어컨 실외기·안테나 설치는?",k:["실외기","에어컨","안테나","위성","화분","난간","돌출물","외벽","태양광","구멍"],
+   a:"발코니 난간이나 외벽에 실외기·안테나·화분·태양광 모듈 같은 돌출물을 설치하거나, 외벽에 못·구멍을 내려면 관리사무소의 동의를 받아야 합니다. 이때 안전사고 책임에 대한 서약서를 함께 내야 합니다.\n떨어질 위험이 있거나 사다리차(인양기) 사용을 방해하는 돌출물은 설치할 수 없습니다.",src:"관리규약 제57조 제4호"},
+  {id:"A14",cat:"주차",q:"전기차 충전은 어떻게 하나요?",k:["전기차","전기자동차","충전","충전기","이동형충전기","콘센트","ev","태그"],
+   a:"이동형 충전기를 쓰려면 콘센트 주변에 차량 인식 태그(전자태그)를 붙여야 하는데, 이때 관리사무소 동의와 안전사고 책임 서약서가 필요합니다.\n충전구역 위치와 이용 방법은 관리사무소에 문의해 주세요.",src:"관리규약 제57조 제4호 라목"},
+  {id:"A03",cat:"주차",q:"주차 규칙·차량 등록은?",k:["주차","차량","등록","방문","방문차","2대","두대","스티커","입차","주차장","화물차","캠핑카"],
+   a:"우리 단지 주차장은 3,112대 규모입니다(지하 3,007대).\n· 소방차 전용구역이나 주차구역이 아닌 곳에 세워 통행을 막으면 안 됩니다.\n· 차로에 차를 세우거나 물건을 쌓으면 안 됩니다.\n· 2.5톤 이상 화물차, 24인승 이상 승합차를 차고지처럼 쓰면 안 됩니다.\n세대 차량 등록과 방문차량 기준은 주차장 운영규정에 따르니 관리사무소에 문의해 주세요.",src:"관리규약 제57조 제1호, 별표 1"},
+  {id:"A02",cat:"생활",q:"분리수거·대형폐기물 배출은?",k:["분리수거","재활용","쓰레기","배출","요일","폐기물","대형폐기물","가구버리기"],
+   a:"재활용품은 동별 분리수거장에 배출합니다. 배출 요일과 시간은 단지 게시판 공지를 확인하거나 관리사무소에 문의해 주세요.\n가구·가전 같은 대형폐기물은 용인시 대형폐기물 배출 신고(수수료 납부)를 한 뒤 신고필증을 붙여 지정 장소에 내놓으세요.\n계단이나 복도에 물건을 쌓아두면 안 됩니다.",src:"관리규약 제57조 제1호"},
+  {id:"A10",cat:"생활",q:"음식물쓰레기·오물분쇄기는?",k:["음식물","음식물쓰레기","분쇄기","오물분쇄기","디스포저","택배","택배함","무인택배"],
+   a:"음식물쓰레기 배출 방법과 택배 보관 방법은 관리사무소에 문의해 주세요.\n참고로 주방용 오물분쇄기(디스포저)는 적법 인증 제품만 쓸 수 있습니다. 인증되지 않은 제품은 오수 역류 등으로 이웃에게 피해를 줄 수 있습니다.",src:"관리규약 제57조 제7호"},
+  {id:"A04",cat:"공용시설",q:"단지 공용시설은 무엇이 있나요?",k:["커뮤니티","헬스","피트니스","독서실","운영시간","공용시설","편의시설","부대시설","경로당","놀이터","집회소","주민공동시설","롤러"],
+   a:"관리규약에 등록된 주요 공용시설은 경로당, 입주자집회소, 어린이놀이터 4곳, 롤러스케이트장입니다.\n시설별 운영시간과 이용 방법은 관리사무소에 문의해 주세요.",src:"관리규약 별표 1"},
+  {id:"A09",cat:"입대의",q:"입대의 회의록·방청은?",k:["입대의","입주자대표회의","회의록","동대표","의결","회의","방청","회의참관"],
+   a:"· 회의록: 회의 후 7일 이내에 정리되어 단지 인터넷 홈페이지와 동별 게시판에 공개됩니다. 열람·복사도 청구할 수 있습니다.\n· 방청: 회의 시작 전에 관리사무소에 신분을 밝히고 신청하면 방청할 수 있습니다. 방청 중에는 발언할 수 없지만, 의장이 허가하면 발언할 수 있습니다.",src:"관리규약 제24조·제30조"},
+  {id:"A17",cat:"정보공개",q:"관리 자료 열람·복사는?",k:["열람","복사","정보공개","자료","공개청구","장부","회계서류","계약서","cctv"],
+   a:"관리비 회계서류, 계약서, 회의록 같은 관리 자료는 '정보공개 요청서'(별지 제20호)를 관리사무소에 내서 청구합니다.\n· 관리사무소는 5일 이내에 공개 여부를 정해 알려줍니다.\n· 열람: 결정 통보 후 바로 볼 수 있습니다(가져갈 수는 없음).\n· 복사: 10장까지 무료이고, 그 이상은 흑백 장당 50원·컬러 100원입니다. 원래 전자파일인 자료는 무료입니다.\n다만 개인정보 등 법으로 정한 정보는 빼고 공개됩니다.",src:"관리규약 제56조"}
+];
+/* ========================================================================= */
+
+const $log = document.getElementById("log"), $q = document.getElementById("q");
+document.getElementById("title").textContent = CONFIG.aptName + " 생활안내 챗봇";
+document.title = CONFIG.aptName + " 생활안내 챗봇";
+
+const norm = s => (s||"").toLowerCase().replace(/[\s?!.,~·()\[\]"']/g,"");
+const bigrams = s => { const t = norm(s), out = new Set(); for (let i=0;i<t.length-1;i++) out.add(t.slice(i,i+2)); return out; };
+
+function score(query, item){
+  const nq = norm(query); if (!nq) return 0;
+  let s = 0;
+  for (const kw of item.k) { const nk = norm(kw); if (nk && nq.includes(nk)) s += 3 + nk.length*0.3; }
+  const qb = bigrams(query), ib = bigrams(item.q + " " + item.k.join(" "));
+  let hit = 0; qb.forEach(b => { if (ib.has(b)) hit++; });
+  if (qb.size) s += 2 * hit / qb.size;
+  return s;
+}
+
+function add(cls, build){ const d = document.createElement("div"); d.className = "msg " + cls; build(d); $log.appendChild(d); scrollEnd(); return d; }
+function scrollEnd(){ requestAnimationFrame(() => $log.scrollTo({top: $log.scrollHeight, behavior: "smooth"})); }
+function say(text){ add("me", d => d.textContent = text); }
+function chips(items){
+  const w = document.createElement("div"); w.className = "chips";
+  items.forEach((it, i) => { const b = document.createElement("button"); b.type="button"; b.className = "chip" + (it.rule ? " r" : ""); b.style.animationDelay = (0.12 + i*0.06) + "s"; b.textContent = it.label || it.q; b.onclick = () => ask(it.q); w.appendChild(b); });
+  $log.appendChild(w); scrollEnd();
+}
+function answer(it){
+  add("bot", d => {
+    const c = document.createElement("span"); c.className="cat"; c.textContent = it.cat; d.appendChild(c);
+    d.appendChild(document.createElement("br"));
+    richText(d, it.a, [], null);
+    if (it.img){
+      const b = document.createElement("button"); b.type = "button"; b.className = "thumb"; b.setAttribute("aria-label", it.img.alt + " 크게 보기");
+      const im = document.createElement("img"); im.src = it.img.src; im.alt = it.img.alt; im.loading = "lazy"; im.onload = scrollEnd;
+      const tag = document.createElement("span"); tag.textContent = "확대";
+      b.append(im, tag); b.onclick = () => openLB(it.img); d.appendChild(b);
+    }
+    if (it.src || CONFIG.usesGenAI){ const s = document.createElement("span"); s.className="src"; richText(s, (CONFIG.usesGenAI ? "AI 생성 답변 · " : "") + (it.src ? "근거: " + it.src : ""), [], null); d.appendChild(s); }
+  });
+}
+
+function logQ(q, best, sc, answered){
+  if (!CONFIG.logEndpoint) return;
+  try {
+    fetch(CONFIG.logEndpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({q, matchedId: best ? best.id : "", matchedQ: best ? best.q : "", score: Math.round(sc*100)/100, answered, ua: navigator.userAgent.slice(0,120)})}).catch(()=>{});
+  } catch(e){}
+}
+
+function ask(text){
+  const q = (text||"").trim(); if (!q) return;
+  say(q);
+  const t = add("bot typing", d => d.innerHTML = "<i></i><i></i><i></i>");
+  setTimeout(() => { t.remove(); respond(q); }, 450 + Math.min(q.length * 15, 350));
+}
+
+/* ---------- 관리규약 조문 조회 ---------- */
+const RULE_MIN = 3.5;        // 이 점수 이상이면 조문을 답으로 보여줌
+const RULE_REL = 6;          // 이 점수 이상이면 '관련 규약' 버튼으로 보여줌
+const RULE_EXPLICIT = /규약|조문|조항|규정상|몇\s*조/;
+const LONG = 700;            // 이보다 긴 조문은 접어서 보여줌
+const chName = no => { const c = RULES.chapters.find(c => c.no === no); return c ? "제" + c.no + "장 " + c.title : ""; };
+const ruleChip = a => ({ label: "규약 " + a.id + " " + a.title, q: a.id, rule: true });
+
+/* 문단 하나를 그리기: 검색어 강조 + 다른 조문(제N조) 링크 */
+function richText(el, text, terms, selfId){
+  const re = /제(\d+)조(의\d+)?/g; let last = 0, m;
+  const hl = (seg) => {
+    if (!terms.length){ el.append(seg); return; }
+    const pat = new RegExp("(" + terms.map(t => t.t.split("").map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s?")).join("|") + ")", "gi");
+    seg.split(pat).forEach((part, i) => { if (!part) return; if (i % 2){ const k = document.createElement("mark"); k.textContent = part; el.append(k); } else el.append(part); });
+  };
+  while ((m = re.exec(text))){
+    const before = text.slice(Math.max(0, m.index - 4), m.index), id = m[0], a = RuleSearch.byId[id];
+    if (!a || id === selfId || /(법|령|칙|」|규정)\s*$/.test(before)) continue;   // 법·시행령 조문은 링크하지 않음
+    hl(text.slice(last, m.index));
+    const b = document.createElement("button"); b.type = "button"; b.className = "ref"; b.textContent = id; b.title = a.title; b.onclick = () => ask(id);
+    el.append(b); last = m.index + id.length;
+  }
+  hl(text.slice(last));
+}
+function paraEl(text, terms, selfId){
+  const p = document.createElement("p");
+  if (/^\d+[.)]/.test(text)) p.className = "l1"; else if (/^[가-하]\./.test(text)) p.className = "l2";
+  richText(p, text, terms, selfId); return p;
+}
+function srcLine(d){
+  const s = document.createElement("span"); s.className = "src";
+  s.append("근거: 신봉마을엘지자이1차 관리규약 (" + RULES.version + ")");
+  if (CONFIG.rulesPdf){ s.append(" · "); const a = document.createElement("a"); a.href = CONFIG.rulesPdf; a.target = "_blank"; a.rel = "noopener"; a.textContent = "원문 PDF"; s.append(a); }
+  d.appendChild(s);
+}
+/* 조문 카드. terms가 있으면 관련 문단만 먼저 보여주고 '전체 보기' 버튼 */
+function showArticle(a, terms){
+  terms = terms || [];
+  add("bot rule", d => {
+    const c = document.createElement("span"); c.className = "cat"; c.textContent = "관리규약 · " + chName(a.ch); d.appendChild(c);
+    const h = document.createElement("span"); h.className = "arth"; h.textContent = a.id + " 【" + a.title + "】"; d.appendChild(h);
+    const body = document.createElement("div"); body.className = "artb"; d.appendChild(body);
+    const all = a.text.split("\n");
+    const full = () => { body.replaceChildren(...all.map(t => paraEl(t, terms, a.id))); };
+    let partial = false;
+    if (terms.length){
+      const sn = RuleSearch.snippet(a, terms);
+      partial = sn.partial;
+      let prev = -1;
+      sn.paras.forEach(t => { const i = all.indexOf(t); if (i > prev + 1) { const g = document.createElement("p"); g.className = "gap"; g.textContent = "⋯"; body.appendChild(g); } body.appendChild(paraEl(t, terms, a.id)); prev = i; });
+      if (partial && prev < all.length - 1){ const g = document.createElement("p"); g.className = "gap"; g.textContent = "⋯"; body.appendChild(g); }
+    } else if (a.text.length > LONG){
+      let n = 0; for (const t of all){ if (n > LONG * 0.6 && body.childNodes.length) break; body.appendChild(paraEl(t, terms, a.id)); n += t.length; }
+      partial = body.childNodes.length < all.length;
+    } else full();
+    if (partial){
+      const b = document.createElement("button"); b.type = "button"; b.className = "more"; b.textContent = "조문 전체 보기 (" + all.length + "개 문단)";
+      b.onclick = () => { full(); b.remove(); }; d.appendChild(b);
+    }
+    srcLine(d);
+  });
+}
+function showAnnex(x){
+  add("bot rule", d => {
+    const c = document.createElement("span"); c.className = "cat"; c.textContent = "관리규약 · 별표"; d.appendChild(c);
+    const h = document.createElement("span"); h.className = "arth"; h.textContent = "[별표 " + x.no + "] " + x.title; d.appendChild(h);
+    const body = document.createElement("div"); body.className = "artb"; const pre = document.createElement("pre");
+    pre.textContent = x.text.length > LONG ? x.text.slice(0, LONG) + " ⋯" : x.text; body.appendChild(pre); d.appendChild(body);
+    if (x.text.length > LONG){ const b = document.createElement("button"); b.type = "button"; b.className = "more"; b.textContent = "별표 전체 보기"; b.onclick = () => { pre.textContent = x.text; b.remove(); }; d.appendChild(b); }
+    const n = document.createElement("span"); n.className = "src"; n.textContent = "표 형식은 PDF 원문에서 정확히 확인하세요."; d.appendChild(n);
+    srcLine(d);
+  });
+}
+function showToc(){
+  add("bot", d => { d.textContent = "관리규약 목차입니다. (" + RULES.version + ", 총 " + RULES.articles.length + "개 조문)\n장을 누르면 조문 목록이 나옵니다. '제90조'처럼 조문 번호로 바로 찾을 수도 있어요."; if (CONFIG.rulesPdf){ d.append("\n전체 원문: "); const a = document.createElement("a"); a.href = CONFIG.rulesPdf; a.target = "_blank"; a.rel = "noopener"; a.textContent = "관리규약 PDF 보기"; d.append(a); } });
+  chips(RULES.chapters.map(c => ({ label: "제" + c.no + "장 " + c.title, q: "제" + c.no + "장", rule: true })).concat([{ label: "별표 목록", q: "별표 목록", rule: true }]));
+}
+function showChapter(c){
+  const list = RuleSearch.articlesOf(c.no);
+  add("bot", d => d.textContent = "제" + c.no + "장 " + c.title + " — " + list[0].id + "~" + list[list.length - 1].id + " (" + list.length + "개 조문)");
+  chips(list.map(ruleChip));
+}
+
+/* 규약 관련 질문을 처리했으면 true */
+function respondRule(q){
+  const nq = q.replace(/\s+/g, "");
+  const d = RuleSearch.direct(q);
+  if (d){
+    if (d.missing){
+      add("bot none", x => x.textContent = "관리규약에 " + d.missing + "는 없습니다. 현재 규약은 제1조~제" + RULES.articles[RULES.articles.length - 1].no + "조로 되어 있어요.");
+      chips([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]); logQ(q, null, 0, false); return true;
+    }
+    showArticle(d); logQ(q, { id: d.id, q: d.title }, 99, true); return true;
+  }
+  const c = RuleSearch.chapter(q); if (c){ showChapter(c); logQ(q, { id: "제" + c.no + "장", q: c.title }, 99, true); return true; }
+  if (/별표목록|별표$/.test(nq)){ add("bot", x => x.textContent = "관리규약 별표 목록입니다."); chips(RULES.annexes.map(x => ({ label: "별표 " + x.no + " " + x.title.replace(/\s*\(.*\)$/, ""), q: "별표 " + x.no, rule: true }))); return true; }
+  const x = RuleSearch.annex(q); if (x){ showAnnex(x); logQ(q, { id: "별표" + x.no, q: x.title }, 99, true); return true; }
+  if (/목차|규약(전문|전체|원문|파일|pdf)|^(관리)?규약(목록|보기)?$/i.test(nq) || (/규약/.test(nq) && !RuleSearch.terms(q).length)){ showToc(); logQ(q, { id: "목차", q: "목차" }, 99, true); return true; }
+  return false;
+}
+
+function respond(q){
+  const nq = q.replace(/\s+/g, "");
+  if (/^(안녕|하이|hi|hello|반가)/i.test(nq)){ add("bot", d => d.textContent = "안녕하세요! 궁금한 생활 정보나 관리규약 내용을 물어보세요."); chips(FAQ.slice(0,5)); return; }
+  if (/^(고마워|고맙|감사(합니다|해요)?$|땡큐|thank)/i.test(nq)){ add("bot", d => d.textContent = "도움이 되었다니 다행입니다. 더 궁금한 점이 있으면 언제든 물어보세요."); return; }
+  if (respondRule(q)) return;
+  const ranked = FAQ.map(it => ({it, s: score(q, it)})).sort((a,b) => b.s - a.s);
+  const top = ranked[0];
+  const rules = RuleSearch.search(q, 4), terms = RuleSearch.terms(q);
+  const explicit = RULE_EXPLICIT.test(q);
+  const faqOk = top && top.s >= 1.2, ruleOk = rules[0] && rules[0].s >= RULE_MIN;
+  // 조문 제목이 질문과 딱 맞고(점수 12+), 그 말이 Q&A 답변에 없으면 조문이 더 정확한 답
+  const ruleBetter = ruleOk && faqOk && ((rules[0].s >= 20 && top.s < 5) || rules[0].s >= 12 && (() => {
+    const tt = RuleSearch.N(rules[0].a.title), fa = RuleSearch.N(top.it.q + top.it.a + top.it.k.join(" "));
+    return terms.some(({t, w}) => w === 1 && tt.includes(t) && !fa.includes(t));   // 동의어(w<1)는 제외
+  })());
+
+  if (faqOk && !(explicit && ruleOk) && !ruleBetter){
+    answer(top.it);
+    const rel = ranked.slice(1,4).filter(r => r.s >= 1).map(r => r.it);
+    const rr = rules.filter(r => r.s >= RULE_REL).slice(0, 2).map(r => ruleChip(r.a));
+    if (rel.length || rr.length) chips(rr.concat(rel));
+    logQ(q, top.it, top.s, true);
+  } else if (ruleOk){
+    showArticle(rules[0].a, terms);
+    const more = rules.slice(1).filter(r => r.s >= RULE_MIN && r.s >= rules[0].s * 0.3).slice(0, 3).map(r => ruleChip(r.a));
+    if (faqOk) more.push(top.it);
+    if (more.length) chips(more);
+    logQ(q, { id: rules[0].a.id, q: rules[0].a.title }, rules[0].s, true);
+  } else {
+    add("bot none", d => d.textContent = "죄송합니다. 해당 질문의 답변이 아직 등록되어 있지 않습니다.\n" + CONFIG.officeContact + "로 문의해 주세요.\n(남겨주신 질문은 검토 후 안내에 추가됩니다.)");
+    chips(FAQ.slice(0,3).concat([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]));
+    logQ(q, top && top.s > 0 ? top.it : null, top ? top.s : 0, false);
+  }
+}
+
+/* ---------- 이미지 확대 보기 ---------- */
+const $lb = document.getElementById("lb"), $lbs = document.getElementById("lbs"), $lbi = document.getElementById("lbi");
+let Z = {s:1, x:0, y:0}; const pts = new Map(); let pinch = null, pan = null, lastTap = 0, opener = null;
+function applyZ(){ $lbi.style.transform = "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")"; }
+function zoomAt(ns, cx, cy){
+  ns = Math.max(1, Math.min(5, ns));
+  const r = $lbi.getBoundingClientRect(), bx = r.left - Z.x, by = r.top - Z.y;
+  const px = (cx - bx - Z.x) / Z.s, py = (cy - by - Z.y) / Z.s;
+  Z.x = cx - bx - px * ns; Z.y = cy - by - py * ns; Z.s = ns;
+  if (ns === 1){ Z.x = 0; Z.y = 0; }
+  applyZ();
+}
+function center(){ const r = $lbs.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }
+function openLB(img){
+  opener = document.activeElement; Z = {s:1,x:0,y:0}; applyZ();
+  $lbi.src = img.src; $lbi.alt = img.alt; document.getElementById("lbc").textContent = img.alt;
+  $lb.hidden = false; document.getElementById("lbx").focus();
+}
+function closeLB(){ $lb.hidden = true; pts.clear(); if (opener) opener.focus(); }
+document.getElementById("lbx").onclick = closeLB;
+document.getElementById("lbp").onclick = () => zoomAt(Z.s * 1.5, ...center());
+document.getElementById("lbm").onclick = () => zoomAt(Z.s / 1.5, ...center());
+document.getElementById("lbr").onclick = () => zoomAt(1, ...center());
+document.addEventListener("keydown", e => { if (!$lb.hidden && e.key === "Escape") closeLB(); });
+$lbs.addEventListener("wheel", e => { e.preventDefault(); zoomAt(Z.s * (e.deltaY < 0 ? 1.15 : 1/1.15), e.clientX, e.clientY); }, {passive:false});
+$lbs.addEventListener("pointerdown", e => {
+  $lbs.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 2){ const [a,b] = [...pts.values()]; pinch = {d: Math.hypot(a.x-b.x, a.y-b.y), s: Z.s}; pan = null; }
+  else if (pts.size === 1){
+    const now = Date.now();
+    if (now - lastTap < 300){ zoomAt(Z.s > 1 ? 1 : 2.5, e.clientX, e.clientY); lastTap = 0; }
+    else lastTap = now;
+    pan = {x: e.clientX - Z.x, y: e.clientY - Z.y, moved:false, sx:e.clientX, sy:e.clientY, t:e.target};
+  }
+});
+$lbs.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 2 && pinch){ const [a,b] = [...pts.values()]; zoomAt(pinch.s * Math.hypot(a.x-b.x, a.y-b.y) / pinch.d, (a.x+b.x)/2, (a.y+b.y)/2); }
+  else if (pan){ if (Math.abs(e.clientX-pan.sx) + Math.abs(e.clientY-pan.sy) > 6) pan.moved = true; if (Z.s > 1){ Z.x = e.clientX - pan.x; Z.y = e.clientY - pan.y; applyZ(); } }
+});
+function up(e){
+  const p = pan; pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+  if (pts.size === 0){ pan = null; if (p && !p.moved && Z.s === 1 && p.t === $lbs) setTimeout(() => { if (!lastTap || Date.now() - lastTap >= 300) closeLB(); }, 320); }
+}
+$lbs.addEventListener("pointerup", up); $lbs.addEventListener("pointercancel", up);
+
+document.getElementById("f").addEventListener("submit", e => { e.preventDefault(); const v = $q.value; $q.value = ""; ask(v); });
+
+const AI_NOTICE = CONFIG.usesGenAI
+  ? "[안내] 이 서비스는 생성형 인공지능(AI)을 기반으로 답변합니다. AI 답변은 부정확할 수 있으니 중요한 사항은 관리사무소에 확인하세요."
+  : "[안내] 이 챗봇은 관리사무소가 등록한 Q&A에서 답을 찾아 보여주는 자동응답 서비스이며, 생성형 AI를 사용하지 않습니다. 답변은 참고용이며 정확한 내용은 관리사무소에 확인하세요.";
+document.getElementById("notice").textContent = (CONFIG.usesGenAI ? "생성형 AI 기반 · " : "") + "질문은 개선을 위해 기록됩니다 · 개인정보 입력 금지";
+add("bot", d => d.textContent = "안녕하세요! " + CONFIG.aptName + " 생활안내 챗봇입니다.\n관리비, 이사, 층간소음, 반려동물, 공사 신고 등을 물어보세요.\n\n📖 관리규약도 찾아볼 수 있어요.\n· 조문 번호: '제90조', '78조'\n· 주제: '층간소음 규약', '동대표 임기', '관리비 연체료'\n(안내 기준일: " + CONFIG.updated + " · 관리규약 " + RULES.version + ")\n\n" + AI_NOTICE);
+chips(FAQ.slice(0,5).concat([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]));
+</script>
+</body>
