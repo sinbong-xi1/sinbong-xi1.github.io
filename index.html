@@ -76,6 +76,8 @@
   .rule .more{display:block;margin-top:6px;border:1px solid var(--line);background:var(--bg);color:var(--pri);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
   .bot .src a{color:inherit}
   .bot a.guide{display:block;margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--pri);color:var(--on-pri);text-decoration:none;font-size:14px;font-weight:600;text-align:center}
+  .bot .fb{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;color:var(--sub);white-space:normal}
+  .bot .fb button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:14px;cursor:pointer}
   .chip.r{border-color:var(--pri-soft);background:var(--pri-soft)}
 </style>
 </head>
@@ -106,7 +108,7 @@ const CONFIG = {
   aptName: "신봉마을LG자이1차",                  // 단지명
   officeContact: "관리사무소 031-276-1191",
   usesGenAI: false,                            // 생성형 AI 연동 시 true → AI기본법 제31조 사전고지·생성물 표시 자동 적용
-  logEndpoint: "",                              // 구글 Apps Script 웹앱 URL (비워두면 기록 안 함)
+  logEndpoint: "https://script.google.com/macros/s/AKfycbxLqLdoruci3KK6Hbfbz2FcBts90m_Fze71fdNhA9AjY7kdDjMmdzILldaxSvY0zyEA/exec",                              // 구글 Apps Script 웹앱 URL (비워두면 기록 안 함)
   updated: "2026-12-14",                         // Q&A 최종 수정일
   rulesPdf: "data/rules-2025-13.pdf"             // 관리규약 원문 PDF (비워두면 링크 숨김)
 };
@@ -202,12 +204,51 @@ function answer(it){
   });
 }
 
-function logQ(q, best, sc, answered){
+/* ---------- 질문 기록 (개선항목 집계용) ---------- */
+function postLog(data){
   if (!CONFIG.logEndpoint) return;
   try {
-    fetch(CONFIG.logEndpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({q, matchedId: best ? best.id : "", matchedQ: best ? best.q : "", score: Math.round(sc*100)/100, answered, ua: navigator.userAgent.slice(0,120)})}).catch(()=>{});
+    fetch(CONFIG.logEndpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(data)}).catch(()=>{});
   } catch(e){}
+}
+function answerType(best){
+  if (!best) return "미응답";
+  const id = String(best.id || "");
+  if (/^A\d+/.test(id)) return "Q&A";
+  if (/^제\d+조/.test(id)) return "규약";
+  if (/^SMOKE/.test(id)) return "흡연장소";
+  return "규약목차";
+}
+function logQ(q, best, sc, answered){
+  if (!CONFIG.logEndpoint) return;
+  const qid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const keywords = RuleSearch.terms(q).filter(t => (t.w === 1 || t.w === 0.8) && !/(요|까|죠|니다|세요|나|니)$/.test(t.t)).map(t => t.t).slice(0, 8);
+  // 질문 키워드가 연결된 답변에 실제로 들어 있는 비율 (낮으면 엉뚱한 연결일 가능성)
+  let coverage = "", missing = [];
+  if (answered && best && keywords.length && sc < 99){      // 번호로 바로 찾은 경우(99)는 제외
+    const art = RuleSearch.byId[best.id];
+    const hay = RuleSearch.N(art ? art.title + art.text : (best.q || "") + (best.a || "") + ((best.k || []).join(" ")) + (best.cat || ""));
+    const found = k => hay.includes(k) || (k.length >= 3 && hay.includes(k.slice(0, -1)));
+    missing = keywords.filter(k => !found(k));
+    coverage = Math.round((keywords.length - missing.length) / keywords.length * 100) / 100;
+  }
+  postLog({q, qid, keywords, type: answerType(answered ? best : null), matchedId: best ? best.id : "", matchedQ: best ? best.q : "",
+           score: Math.round(sc*100)/100, coverage, missing, answered, ua: navigator.userAgent.slice(0,120)});
+  if (answered) attachFeedback(qid, best);
+}
+/* 답변 아래 '도움이 됐나요? 👍 👎' */
+function attachFeedback(qid, best){
+  const bots = $log.querySelectorAll(".msg.bot:not(.typing)"); const last = bots[bots.length - 1]; if (!last) return;
+  const box = document.createElement("div"); box.className = "fb";
+  box.append("도움이 됐나요? ");
+  const send = (helpful) => {
+    postLog({event: "feedback", qid, helpful, matchedId: best ? best.id : ""});
+    box.textContent = helpful ? "의견 감사합니다 🙂" : "의견 감사합니다. 답변을 보완하겠습니다. 급한 내용은 " + CONFIG.officeContact + "로 문의해 주세요.";
+  };
+  [["👍", true, "도움이 됐어요"], ["👎", false, "도움이 안 됐어요"]].forEach(([ic, v, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = ic; b.setAttribute("aria-label", label); b.onclick = () => send(v); box.appendChild(b);
+  });
+  last.appendChild(box); scrollEnd();
 }
 
 function ask(text){
