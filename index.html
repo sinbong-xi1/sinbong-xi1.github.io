@@ -3,10 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2457c5">
+<link rel="icon" type="image/png" sizes="32x32" href="images/icon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="신봉자이1차 챗봇">
+<meta name="application-name" content="신봉자이1차 챗봇">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>입주민 생활안내 챗봇</title>
+<title>신봉LG자이1차 생활안내 챗봇</title>
 <meta name="description" content="신봉마을엘지자이1차 입주민 생활안내 챗봇 — 관리비, 이사, 층간소음, 반려동물, 공사 신고, 관리규약 조문 검색">
-<meta property="og:title" content="신봉마을LG자이1차 생활안내 챗봇">
+<meta property="og:title" content="신봉LG자이1차 생활안내 챗봇">
 <meta property="og:description" content="관리비·이사·층간소음·반려동물 안내와 관리규약(2025. 12. 17. 제13차 개정) 조문 검색">
 <meta property="og:type" content="website">
 <meta name="claude:search" content="아파트 입주민용 생활안내 챗봇 페이지입니다. 관리구역, 분리수거, 주차, 공용시설, 관리비, 민원 같은 질문을 입력하면 등록된 Q&A에서 답을 찾아 메신저 말풍선으로 보여줍니다. 모바일 채팅 화면처럼 생긴 FAQ 검색 도구입니다.">
@@ -18,11 +26,31 @@
   :root{--on-pri:#fff}:root[data-theme=dark]{--on-pri:#0d1320}
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--on-pri:#0d1320}}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  /* 홈 화면 추가 */
+  .app>header{position:relative;padding-left:78px;padding-right:78px}
+  #inst{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 7px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--pri);font-size:12.5px;font-weight:600;cursor:pointer}
+  #inst svg{width:18px;height:18px}
+  #inst:active{transform:translateY(-50%) scale(.95)}
+  #ig{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+  #ig .sheet{width:100%;max-width:480px;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom));animation:sheet .25s ease-out;max-height:88vh;overflow-y:auto}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  #ig .ighead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  #ig .ighead img{border-radius:11px;flex:none}
+  #ig h2{margin:0;font-size:17px}
+  #ig .ighead p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+  #ig ol{margin:0 0 12px;padding-left:22px}
+  #ig li{margin:7px 0;font-size:15px;line-height:1.5}
+  #ig .note{font-size:13px;color:var(--sub);background:var(--bg);border-radius:10px;padding:9px 11px;margin:0 0 12px}
+  #ig .ico{display:inline-grid;place-items:center;width:24px;height:24px;vertical-align:-6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--pri);font-size:14px;font-weight:700;line-height:1}
+  #ig .ico svg{width:15px;height:15px}
+  #ig b{color:var(--pri)}
+  .igbtn{display:block;width:100%;height:46px;margin-top:8px;border:0;border-radius:12px;background:var(--pri);color:var(--on-pri);font-size:15px;font-weight:600;cursor:pointer;text-align:center;line-height:46px;text-decoration:none}
+  .igbtn.sub{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55}
   .app{max-width:640px;margin:0 auto;height:100%;display:flex;flex-direction:column}
-  header{padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-  header h1{margin:0;font-size:17px}
-  header p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+  header{padding:12px 16px calc(12px);background:var(--card);border-bottom:1px solid var(--line);text-align:center}
+  header h1{margin:0;font-size:16px;font-weight:600;letter-spacing:-.2px}
   #log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
   .msg{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
   .bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
@@ -36,12 +64,21 @@
   form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
   input{flex:1;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);outline:none}
   input:focus{border-color:var(--pri)}
-  button.send{border:0;background:var(--pri);color:var(--on-pri);font-size:15px;padding:0 18px;border-radius:99px;cursor:pointer}
-  .notice{font-size:12px;color:var(--sub);text-align:center;padding:6px 16px;background:var(--card);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  form{align-items:center}
+  button.send{flex:none;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:var(--pri);color:var(--on-pri);cursor:pointer;display:grid;place-items:center;transition:background .15s,opacity .15s,transform .1s}
+  button.send:active{transform:scale(.93)}
+  button.send svg{width:22px;height:22px}
+  button.send .i-stop{display:none}
+  button.send.empty{opacity:.35;cursor:default}
+  button.send.busy{background:var(--ink);opacity:1;cursor:pointer}
+  button.send.busy .i-up{display:none} button.send.busy .i-stop{display:block}
+  .bot .stopped{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+  .notice{font-size:11px;line-height:1.3;color:var(--sub);opacity:.85;text-align:center;padding:4px 16px 0;background:var(--card);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notice+form{padding-top:6px;border-top:0}
   .bot{position:relative;margin-left:40px}
   .bot::before,.bot::after{content:"";position:absolute;left:-40px;top:0;width:32px;height:32px;border-radius:50%}
-  .bot::before{background:var(--pri)}
-  .bot::after{background:var(--on-pri);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='8' width='16' height='11' rx='3'/%3E%3Cpath d='M12 4v4M2 13v2M22 13v2'/%3E%3Ccircle cx='12' cy='3.5' r='1'/%3E%3Ccircle cx='9' cy='13.5' r='1.3' fill='black'/%3E%3Ccircle cx='15' cy='13.5' r='1.3' fill='black'/%3E%3C/svg%3E") center/19px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='8' width='16' height='11' rx='3'/%3E%3Cpath d='M12 4v4M2 13v2M22 13v2'/%3E%3Ccircle cx='12' cy='3.5' r='1'/%3E%3Ccircle cx='9' cy='13.5' r='1.3' fill='black'/%3E%3Ccircle cx='15' cy='13.5' r='1.3' fill='black'/%3E%3C/svg%3E") center/19px no-repeat}
+  .bot::before{background:#C0DD97 url("images/avatar.png") center/cover no-repeat}
+  .bot::after{display:none}
   .chips{margin-left:40px}
   @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
   .msg,.chip{animation:pop .32s cubic-bezier(.2,.8,.3,1) both}
@@ -84,28 +121,37 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="title">입주민 생활안내 챗봇</h1>
-    <p id="subtitle">관리구역·공용시설·관리규약 안내</p>
+    <h1 id="title">신봉LG자이1차 생활안내 챗봇</h1>
+    <button type="button" id="inst" hidden aria-label="홈 화면에 추가" title="홈 화면에 추가"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>홈 추가</span></button>
   </header>
   <div id="log" aria-live="polite"></div>
+  <div id="ig" hidden role="dialog" aria-modal="true" aria-labelledby="igt">
+    <div class="sheet">
+      <div class="ighead"><img src="images/icon-192.png" alt="" width="44" height="44"><div><h2 id="igt">홈 화면에 추가</h2><p>'신봉자이1차 챗봇' 아이콘으로 앱처럼 바로 열 수 있어요.</p></div></div>
+      <div id="igb"></div>
+      <button type="button" id="igx" class="igbtn sub">닫기</button>
+    </div>
+  </div>
   <div id="lb" hidden role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
   <div class="lbtop"><button type="button" id="lbx">닫기 ✕</button></div>
   <div id="lbs"><img id="lbi" alt=""></div>
   <div class="lbbar"><p id="lbc"></p><button type="button" id="lbm" aria-label="축소">−</button><button type="button" id="lbr" aria-label="원래 크기">1:1</button><button type="button" id="lbp" aria-label="확대">+</button></div>
 </div>
-<div class="notice" id="notice">질문은 개선을 위해 기록됩니다 · 개인정보 입력 금지</div>
+<div class="notice" id="notice">단순 참고용이며 법적 효력 없음 · 개인정보 입력 금지</div>
   <form id="f" autocomplete="off">
-    <input id="q" type="text" placeholder="예) 분리수거 요일, 제90조, 층간소음 규약" maxlength="200" aria-label="질문 입력">
-    <button class="send" type="submit">보내기</button>
+    <input id="q" type="text" placeholder="궁금한 내용을 입력해주세요" maxlength="200" aria-label="질문 입력">
+    <button class="send" id="send" type="submit" aria-label="질문 보내기" title="질문 보내기"><svg class="i-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
   </form>
 </div>
 
-<script src="rules.js"></script>
-<script src="rule-search.js"></script>
+<script src="rules.js?v=20261215"></script>
+<script src="rule-search.js?v=20261215"></script>
+<script src="bulky.js?v=20261215"></script>
 <script>
 /* ===================== 설정 (여기만 수정) ===================== */
 const CONFIG = {
-  aptName: "신봉마을LG자이1차",                  // 단지명
+  aptName: "신봉마을LG자이1차",
+  title: "신봉LG자이1차 생활안내 챗봇",          // 화면 맨 위 제목                  // 단지명
   officeContact: "관리사무소 031-276-1191",
   usesGenAI: false,                            // 생성형 AI 연동 시 true → AI기본법 제31조 사전고지·생성물 표시 자동 적용
   logEndpoint: "https://script.google.com/macros/s/AKfycbxLqLdoruci3KK6Hbfbz2FcBts90m_Fze71fdNhA9AjY7kdDjMmdzILldaxSvY0zyEA/exec",                              // 구글 Apps Script 웹앱 URL (비워두면 기록 안 함)
@@ -161,14 +207,19 @@ const FAQ = [
   {id:"A25",cat:"주차",q:"방문차량 예약은 어떻게 하나요? (해피파킹)",k:["해피파킹","방문차량","방문차","방문객","방문객차량","손님차","손님","방문예약","방문차량예약","차량예약","주차예약","예약","방문증","방문확인증","스티커","주차스티커","불법주차스티커","차단기","입차","입차알림","부정차량","부정출입","도용","경고차량","주차앱"],
    img:{src:"images/happyparking-reserve.png",alt:"해피파킹 방문차량 예약·확인 화면 안내"},
    a:"🅿️ 방문차량은 '해피파킹' 앱(무료)으로 미리 예약합니다.\n\n예약 방법\n1. 앱 메뉴 [예약방문 차량등록]\n2. 차량번호를 빈칸 없이 입력 (예: 서울9가2580)\n3. 예약 시작일~종료일 선택\n4. 방문자 이름·방문 목적·전화번호 입력 → [등록]\n\n꼭 알아두세요\n· 한 번에 최대 4일, 월 단위로 예약됩니다.\n  예) 1월 31일~2월 2일 방문 → 1월 31일(23:59까지) 한 번, 2월 1~2일 한 번 더 예약\n· 예약한 차량은 차단기가 자동으로 열려 정문·남문 입주자 차선으로 들어올 수 있습니다.\n· 방문차량은 경비실에 들러 방문확인증을 받아 운전석 앞(대시보드)에 올려 두세요. 없으면 불법 주차 스티커가 붙을 수 있습니다.\n· 예약 내용 수정·삭제는 차량이 들어오기 전에만 됩니다.\n· 이미 등록된 차량이나 경고 차량(출입 제한)은 방문 예약을 할 수 없습니다.\n\n앱의 다른 기능\n· 우리 세대 차량이나 방문차량이 들어오면 입차 알림\n· 우리 세대를 방문한 차량 이력(차량·운전자 사진) 확인\n· 우리 동·호수를 도용해 드나드는 부정 차량은 앱에서 부정 출입 신고 → 경고 차량으로 등록되면 출입이 제한됩니다.\n\n스마트폰 사용이 어려우면 관리사무소에 비치된 안내문을 받거나 직접 방문해 주세요. 앱 가입 방법은 '해피파킹 가입'으로 물어보세요.",src:"해피파킹 이용 안내 (관리사무소, 2024. 1. 19.), 관리사무소 공지 (2026. 8. 7.)"},
-  {id:"A26",cat:"주차",q:"해피파킹 앱 설치·가입 방법은?",k:["해피파킹가입","가입","회원가입","앱설치","설치","다운로드","고객등록","아이디","id","비밀번호","비번","차량없는세대","차없는세대","차량여러대","키오스크","해피파킹설치"],
+  {id:"A26",cat:"주차",q:"해피파킹 앱 설치·가입 방법은?",k:["해피파킹가입","주차앱","주차어플","가입","회원가입","앱설치","설치","다운로드","고객등록","아이디","id","비밀번호","비번","차량없는세대","차없는세대","차량여러대","키오스크","해피파킹설치"],
    img:{src:"images/happyparking-signup.webp",alt:"해피파킹 설치·가입 방법과 주의사항 안내"},
    a:"📲 해피파킹 가입 방법\n먼저 관리사무소에 차량을 등록해야 합니다. 등록된 차량번호로만 가입할 수 있습니다.\n\n1. 앱 설치: 플레이 스토어·앱 스토어에서 '해피파킹' 검색 → '해피파킹-스마트방문차량예약서비스(사용자앱)'\n2. 차량 등록 정보: 건물 검색에서 우리 아파트 선택 → 등록된 차량번호를 빈칸 없이 입력 (예: 서울9가2580) → [조회]로 확인\n3. 사용자 정보\n  · 이메일: 실제 쓰는 주소 (중복 불가, 비밀번호 찾기 메일이 옵니다)\n  · 비밀번호: 숫자 또는 영문+숫자 조합 8자리 이상\n  · 사용자 이름\n\n알아두세요\n· 차량 1대당 ID 1개입니다. 차량이 여러 대면 대수만큼 ID를 받아야 합니다.\n· 차량이 없는 세대는 관리사무소에 등록한 뒤, 안내받은 임의의 차량번호로 가입합니다.\n· [개인설정]에서 비밀번호와 키오스크 비밀번호를 바꿀 수 있습니다.\n\n문의: 앱 사용은 카카오톡 채널 '해피파킹', 차량 등록 여부는 관리사무소 031-276-1191~2\n방문차량 예약 방법은 '방문차량 예약'으로 물어보세요.",src:"해피파킹 이용 안내 (관리사무소, 2024. 1. 19.)"},
   {id:"A20",cat:"주차",q:"전기차 충전소는 어디 있나요?",k:["전기차","충전","충전기","충전소","충전구역","전기차충전","급속","완속","급속충전","완속충전","ev","전기자동차"],
    img:{src:"images/ev-chargers.webp",alt:"전기차 충전소 위치 안내도 (총 66대)"},
    a:"⚡ 전기차 충전기는 총 66대입니다. (급속 1대 · 완속 65대)\n🔋 급속 충전기는 1대뿐이며 4번 주차장 지하1층 18번 기둥에 있습니다.\n\n주차장별 위치 (완속)\n· 1번: 지하1층 3대(02번 기둥) · 데크층 2대(20번 기둥)\n· 2번: 지하1층 3대(입구 정면) · 데크층 2대(입구 오른쪽 3번째 블록)\n· 3번: 지하1층 3대(04번 기둥) · 데크층 3대(03번 기둥)\n· 4번: 지하1층 3대(18번 기둥) · 데크층 7대(05·24번 기둥)\n· 5번: 지하1층 3대(04번 기둥) · 데크층 3대(05번 기둥)\n· 6번: 지하1층 3대(17번 기둥) · 데크층 3대(19번 기둥)\n· 7번: 지하1층 3대(12번 기둥) · 데크층 3대(16번 기둥)\n· 8번: 지하1층 3대(15번 기둥) · 데크층 3대(16번 기둥)\n· 9번: 지하1층 3대(10번 기둥) · 데크층 3대(07번 기둥)\n· 10번: 지하1층 3대(12번 기둥) · 데크층 3대(11번 기둥)\n· 11번: 지하1층 3대(30번 기둥)\n데크주차장 12·13·14에는 충전기가 없습니다.\n\n'4번 주차장 충전기'처럼 물어보면 그 주차장만 알려드려요. 안내도를 누르면 크게 볼 수 있습니다.",src:"전기차 충전소 위치 현황 (관리사무소)"},
-  {id:"A02",cat:"생활",q:"분리수거 요일·대형폐기물 배출은?",k:["분리수거","분리배출","재활용","재활용품","쓰레기","배출","요일","목요일","버리는날","폐기물","대형폐기물","가구버리기"],
-   a:"♻️ 분리수거는 매주 목요일입니다.\n재활용품은 종류별로 나눠 동별 분리수거장에 배출해 주세요. 배출 시간은 단지 게시판 공지를 확인하거나 관리사무소에 문의해 주세요.\n가구·가전 같은 대형폐기물은 용인시 대형폐기물 배출 신고(수수료 납부)를 한 뒤 신고필증을 붙여 지정 장소에 내놓으세요.\n계단이나 복도에 물건을 쌓아두면 안 됩니다.",src:"관리규약 제57조 제1호"},
+  {id:"A02",cat:"생활",q:"분리수거 요일·방법은?",k:["분리수거","분리배출","재활용","재활용품","쓰레기","배출","요일","목요일","버리는날"],
+   a:"♻️ 분리수거는 매주 목요일입니다.\n재활용품은 종류별로 나눠 동별 분리수거장에 배출해 주세요. 배출 시간은 단지 게시판 공지를 확인하거나 관리사무소에 문의해 주세요.\n가구·가전 같은 대형폐기물은 따로 신고하고 수수료를 내야 합니다. '대형폐기물 버리는 방법'을 물어보세요.\n계단이나 복도에 물건을 쌓아두면 안 됩니다.",src:"관리규약 제57조 제1호"},
+  {id:"A27",cat:"대형폐기물",q:"대형폐기물(가구·가전)은 어떻게 버리나요?",k:["대형폐기물","대형쓰레기","폐기물","폐가구","가구버리기","가구","빼기","폐기물스티커","스티커","배출신고","배출번호","수수료","폐기물수수료","폐가전","무상수거","방문수거","1899","신고필증"],
+   img:{src:"images/bulky-howto.png",alt:"대형폐기물 배출 신청 방법 3가지 (용인시)"},
+   guide:{href:"https://www.yongin.go.kr/home/www/www12/www12_08/www12_03/www12_03_02/www12_03_02_01.jsp",label:"용인시 대형폐기물 안내 (시청 홈페이지)"},
+   a:"🛋️ 가구 같은 대형폐기물은 용인시에 배출 신고를 하고 수수료를 낸 뒤 내놓아야 합니다.\n\n[신청 방법 · 편한 것 하나]\n① '빼기' 앱·홈페이지: 신청 → 전자결제 → 배출번호를 종이에 적어 붙이고 배출\n② 주민센터 방문: 신고·수수료 납부 → 배출신고확인증(또는 배출번호를 적은 종이)을 붙여 배출\n③ 스티커 판매업소: 스티커 구입(이름·품목 기재) 후 부착 → 콜센터 1899-1769에 배출 신청\n\n[수거일 · 수지구] 화요일·금요일\n수거일 전날 오후 6시(일몰) 이후에 내놓으세요. 단지 안 배출 장소는 관리사무소에 확인해 주세요.\n\n[수수료] 품목·크기마다 다릅니다. '소파 버리는 비용', '매트리스 수수료'처럼 물어보면 금액을 알려 드려요.\n\n🔌 냉장고·세탁기·TV 같은 폐가전은 무료로 수거합니다.\n· 대형 가전 1개 이상(또는 소형 5개 이상): 폐가전 무료 방문수거 1599-0903\n· 소형 가전 5개 미만: 관리사무소에 문의 후 지정 장소에 배출 (단지별 월 1회)\n\n⚠️ 신고한 품목과 다르거나 금액이 모자라면 수거하지 않으며, 무단투기로 과태료(100만원 이하)가 부과될 수 있습니다.\n· 배출번호를 잃어버렸을 때: 빼기 콜센터 1644-9560\n· 주민센터에서 신청한 건의 취소·환불: 신청한 주민센터에 방문",
+   src:"용인시청 대형폐기물 이용안내 (배출신청안내·배출 시 유의사항·수수료 기준표)"},
   {id:"A10",cat:"생활",q:"음식물쓰레기·오물분쇄기는?",k:["음식물","음식물쓰레기","분쇄기","오물분쇄기","디스포저","택배","택배함","무인택배"],
    a:"음식물쓰레기 배출 방법과 택배 보관 방법은 관리사무소에 문의해 주세요.\n참고로 주방용 오물분쇄기(디스포저)는 적법 인증 제품만 쓸 수 있습니다. 인증되지 않은 제품은 오수 역류 등으로 이웃에게 피해를 줄 수 있습니다.",src:"관리규약 제57조 제7호"},
   {id:"A04",cat:"공용시설",q:"단지 공용시설은 무엇이 있나요?",k:["커뮤니티","헬스","피트니스","독서실","운영시간","공용시설","편의시설","부대시설","경로당","놀이터","집회소","주민공동시설","롤러"],
@@ -181,19 +232,95 @@ const FAQ = [
 /* ========================================================================= */
 
 const $log = document.getElementById("log"), $q = document.getElementById("q");
-document.getElementById("title").textContent = CONFIG.aptName + " 생활안내 챗봇";
-document.title = CONFIG.aptName + " 생활안내 챗봇";
+document.getElementById("title").textContent = CONFIG.title;
+document.title = CONFIG.title;
 
 const norm = s => (s||"").toLowerCase().replace(/[\s?!.,~·()\[\]"']/g,"");
 const bigrams = s => { const t = norm(s), out = new Set(); for (let i=0;i<t.length-1;i++) out.add(t.slice(i,i+2)); return out; };
 
+/* ---------- 질문 의도 파악 ----------
+   입주민이 쓰는 생활 표현 → 답변 키워드(주제어). 질문에 주제어를 덧붙여 Q&A를 찾는다.
+   [조건(정규식, 띄어쓰기 없앤 질문 기준), 덧붙일 주제어, (선택) 함께 있어야 하는 말] */
+const INTENTS = [
+  [/사무실|관리실|관리소(?!장)/, "관리사무소"],
+  [/몇시|\d+시|닫아|닫나|문닫|열어|여나|토요일|일요일|주말|점심|저녁|새벽|밤|오전|오후|퇴근|야간|휴일|근무|받아요|받나/, "운영시간 업무시간", /관리|사무/],
+  [/급한일|급할때|급하면|응급|긴급/, "긴급 운영시간"],
+  [/엘베/, "엘리베이터 승강기"],
+  [/센서등|전구|조명|led|등이?나갔|등이?고장|등이?안/, "전등 안정기 세대수리"],
+  [/방범창|방충망|차양|어닝|외벽|창밖|난간에/, "돌출물 외벽 실외기"],
+  [/^(?!.*(주차|파킹|차량|방문|해피|빼기|폐기|폐가전)).*(앱|어플|애플리|홈페이지)/, "아파트아이 공식앱"],
+  [/대형|큰짐|큰물건|덩치/, "대형폐기물", /쓰레기|폐기|버리|버릴|버려|배출|수거/],
+  [/공지|공고|안내문|알림|소식/, "아파트아이 운영정보", /어디|보|확인|앱|올라/],
+  [/보일러/, "난방"],
+  [/비용|요금|많이나|폭탄|비싸|올랐|많아/, "난방비 구동기", /난방|보일러|가스|온수/],
+  [/안따뜻|안따듯|안뜨거|차가|차갑|춥|추워|미지근|냉골|난방이?안|안데워|온수안/, "난방비 구동기 난방"],
+  [/알람|경보|비상벨|삐삐|울려|울리/, "경보 화재감지기 오작동"],
+  [/물이?떨어|물이?새|물샘|새요|샌다|새는|새고|젖었|젖어|물자국|곰팡|천장에?물|결로|물때문|물이?넘|물피해|침수/, "누수 물샘"],
+  [/불이?(다)?나갔|불이?안켜|불이?안들어|전기가?나갔|전기가?안들어|두꺼비집/, "정전"],
+  [/음악|노래|시끄|쿵쿵|쿵|탕탕|망치|드릴|뛰는|뛰어|발망치|진동|소리가|소음/, "층간소음 소음"],
+  [/펴|피울|피우|피는|피워|태우|피고/, "흡연장소 흡연구역", /담배|흡연|전자담배/],
+  [/어디|곳|장소|구역|위치/, "흡연장소 흡연구역", /담배|흡연/],
+  [/손님|친구|지인|부모님|부모|가족|엄마|아빠|어머니|아버지|장모|장인|시댁|처가|친척|자녀|아들|딸|방문객|방문자|들어오게|들어오려|들여보|외부|렌트/, "방문차량 방문예약", /차|주차|차량|차단기|들어오/],
+  [/가입|설치|다운|회원|로그인|아이디|비번|비밀번호/, "해피파킹가입 회원가입", /해피파킹|주차앱|주차어플|파킹/],
+  [/소파|냉장고|세탁기|침대|매트리스|장롱|옷장|책상|의자|식탁|가구|가전|티비|tv|에어컨|자전거|폐기/, "대형폐기물", /버리|버릴|버려|폐|수거|배출|처리|내놓|스티커|수수료|비용|얼마/],
+  [/세탁기|청소기|건조기|운동기구|러닝머신|피아노|악기/, "층간소음 소음", /소리|소음|시끄|돌리|울려|쿵/],
+  [/스티로폼|플라스틱|페트|비닐|유리병|캔|종이|박스|상자|헌옷|의류수거|재활용|병버/, "분리수거 재활용"],
+  [/콘센트|이동형|휴대용/, "이동형충전기", /충전/],
+  [/음쓰|음식쓰레기|음식물|잔반/, "음식물쓰레기"],
+  [/산책|목줄|배변|입마개|애견|댕댕|멍멍|냥이/, "반려동물"],
+  [/놀이|놀곳|놀데|놀만|키즈|노인정|경로|어르신|주민센터|운동할|공동시설|편의시설/, "공용시설 놀이터 경로당"],
+  [/잠겨|안잠|잠금|안열려|열쇠|손잡이|문고리/, "방문손잡이 세대수리", /문|방|현관|손잡이|문고리/],
+  [/전입|전출|이사/, "이사 전입 전출"],
+  [/내역|장부|영수증|지출|회계|사용처/, "정보공개 열람"],
+  [/오픈채팅|오픈톡|단체방|톡방|단톡/, "단톡방"],
+  [/택배|배송|택배함/, "택배"],
+  [/헬스|헬스장|운동|체육|gym/, "공용시설"],
+];
+function intentWords(q){
+  const nq = norm(q), out = [];
+  for (const [re, words, need] of INTENTS) if (re.test(nq) && (!need || need.test(nq))) out.push(words);
+  return out.join(" ");
+}
+
+/* 오타 1글자까지 같은 말로 본다 (3글자 이상) */
+function lev1(a, b){
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length){
+    if (a[i] === b[j]){ i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+  }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+const FUZZY_SKIP = ["아파트","우리","단지","관리","주민","입주민","어디","언제","있어","있나","해요","되나","어떻게"];
+const QJOSA = /(에서는|에서|으로는|으로|에게|까지|부터|이랑|하고|이나|라도|은|는|이|가|을|를|에|의|도|와|과|로|만|요)$/;
+const qTokens = q => q.split(/[\s,?!.~·]+/).map(t => norm(t)).map(t => t.length > 2 ? t.replace(QJOSA, "") : t).filter(t => t.length >= 2);
+
 function score(query, item){
-  const nq = norm(query); if (!nq) return 0;
-  let s = 0;
-  for (const kw of item.k) { const nk = norm(kw); if (nk && nq.includes(nk)) s += 3 + nk.length*0.3; }
-  const qb = bigrams(query), ib = bigrams(item.q + " " + item.k.join(" "));
+  const extra = intentWords(query);
+  const nq = norm(query + " " + extra); if (!nq) return 0;
+  const toks = qTokens(query).filter(t => !FUZZY_SKIP.includes(t));
+  let s = 0, fz = 0;
+  for (const kw of item.k){
+    const nk = norm(kw); if (!nk) continue;
+    if (nq.includes(nk)){ s += 3 + nk.length*0.3; continue; }
+    // 앞부분만 맞는 말("관리비가"→"관리비", "해피"→"해피파킹")·오타 1글자
+    for (const t of toks){
+      if (nk.length >= 2 && t.length >= 2 && nk.startsWith(t) && t.length >= nk.length - 2){ fz += 1.5; break; }
+      if (t.length >= 4 && nk.length >= 4 && lev1(t, nk)){ fz += 2; break; }
+    }
+  }
+  s += Math.min(fz, 3);
+  const qb = bigrams(query), ib = item._ib || (item._ib = bigrams(item.q + " " + item.k.join(" ")));
   let hit = 0; qb.forEach(b => { if (ib.has(b)) hit++; });
   if (qb.size) s += 2 * hit / qb.size;
+  // 답변 본문도 약하게 참고 (질문의 핵심어만)
+  const core = RuleSearch.terms(query).filter(x => x.w === 1).map(x => x.t);
+  if (core.length){
+    const ab = item._ab || (item._ab = norm(item.a));
+    s += 0.8 * core.filter(t => t.length >= 2 && ab.includes(t)).length / core.length;
+  }
   return s;
 }
 
@@ -212,7 +339,7 @@ function answer(it){
     richText(d, it.a, [], null);
     if (it.img){
       const b = document.createElement("button"); b.type = "button"; b.className = "thumb"; b.setAttribute("aria-label", it.img.alt + " 크게 보기");
-      const im = document.createElement("img"); im.src = it.img.src; im.alt = it.img.alt; im.loading = "lazy"; im.onload = scrollEnd;
+      const im = document.createElement("img"); im.src = it.img.src; im.alt = it.img.alt; im.loading = "lazy"; im.onload = scrollEnd; im.onerror = () => b.remove();
       const tag = document.createElement("span"); tag.textContent = "확대";
       b.append(im, tag); b.onclick = () => openLB(it.img); d.appendChild(b);
     }
@@ -235,6 +362,7 @@ function answerType(best){
   if (/^제\d+조/.test(id)) return "규약";
   if (/^SMOKE/.test(id)) return "흡연장소";
   if (/^EV/.test(id)) return "전기차충전";
+  if (/^BULKY/.test(id)) return "대형폐기물";
   return "규약목차";
 }
 function logQ(q, best, sc, answered){
@@ -269,11 +397,85 @@ function attachFeedback(qid, best){
   last.appendChild(box); scrollEnd();
 }
 
+/* 답변 생성: 입력 중 표시 → 답변 글자를 차례로 표시. 그 사이 ■ 버튼으로 중단할 수 있다 */
+const $send = document.getElementById("send");
+let GEN = null;   // {timer, typing} 생각 중 | {raf, done(stopped)} 표시 중
+function setBusy(b){
+  $send.classList.toggle("busy", b);
+  $send.setAttribute("aria-label", b ? "답변 중단" : "질문 보내기"); $send.title = $send.getAttribute("aria-label");
+  syncSend();
+}
+function syncSend(){ $send.classList.toggle("empty", !GEN && !$q.value.trim()); }
 function ask(text){
   const q = (text||"").trim(); if (!q) return;
+  if (GEN) finishGen(false);                 // 앞 답변이 표시 중이면 마저 다 보여주고 새 질문
   say(q);
-  const t = add("bot typing", d => d.innerHTML = "<i></i><i></i><i></i>");
-  setTimeout(() => { t.remove(); respond(q); }, 450 + Math.min(q.length * 15, 350));
+  const typing = add("bot typing", d => d.innerHTML = "<i></i><i></i><i></i>");
+  const timer = setTimeout(() => {
+    typing.remove();
+    const before = $log.children.length;
+    respond(q);
+    reveal([...$log.children].slice(before));
+  }, 450 + Math.min(q.length * 15, 350));
+  GEN = {timer, typing}; setBusy(true);
+}
+function reveal(nodes){
+  // 새로 생긴 말풍선들의 글자를 비웠다가 순서대로 채운다. 그림·버튼 등은 글자를 다 쓴 뒤에 보인다.
+  const msgs = nodes.filter(n => n.classList.contains("msg"));
+  if (!msgs.length){ GEN = null; setBusy(false); return; }
+  const HIDE = ".thumb,.fb,.src,a.guide,.rule-nav,.acts";
+  const steps = [];
+  nodes.forEach(n => { if (n !== msgs[0]) n.hidden = true; });
+  msgs.forEach(m => {
+    m.querySelectorAll(HIDE).forEach(e => e.hidden = true);
+    const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentElement.closest(HIDE) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const texts = []; let t; while ((t = w.nextNode())) texts.push({ t, full: t.nodeValue }); texts.forEach(x => x.t.nodeValue = "");
+    steps.push({ m, texts });
+  });
+  const total = steps.reduce((a, s) => a + s.texts.reduce((b, x) => b + x.full.length, 0), 0);
+  const per = Math.max(3, Math.ceil(total / 60));          // 길어도 1.2초 안팎
+  let si = 0, ti = 0, ci = 0, raf;
+  const showRest = st => st.m.querySelectorAll(HIDE).forEach(e => e.hidden = false);
+  const done = stopped => {
+    clearTimeout(raf);
+    if (stopped){
+      const st = steps[si];
+      if (st){
+        st.texts.forEach((x, i) => { if (i > ti) x.t.nodeValue = ""; else if (i === ti) x.t.nodeValue = x.full.slice(0, ci); });
+        st.m.querySelectorAll(".fb,.src").forEach(e => e.hidden = false);
+        const n = document.createElement("span"); n.className = "stopped"; n.textContent = "⏹ 답변을 중단했습니다."; st.m.appendChild(n);
+      }
+      const keep = st ? st.m : null, idx = nodes.indexOf(keep);
+      nodes.forEach((n, i) => { if (i > idx) n.remove(); });
+    } else {
+      steps.forEach(st => { st.texts.forEach(x => x.t.nodeValue = x.full); showRest(st); });
+      nodes.forEach(n => n.hidden = false);
+    }
+    GEN = null; setBusy(false); scrollEnd();
+  };
+  const tick = () => {
+    let budget = per;
+    while (budget > 0 && si < steps.length){
+      const st = steps[si], x = st.texts[ti];
+      if (!x){ showRest(st); si++; ti = 0; ci = 0; if (steps[si]){ let k = nodes.indexOf(st.m) + 1; while (k < nodes.length && nodes[k] !== steps[si].m) nodes[k++].hidden = false; steps[si].m.hidden = false; } continue; }
+      const n = Math.min(budget, x.full.length - ci); ci += n; budget -= n; x.t.nodeValue = x.full.slice(0, ci);
+      if (ci >= x.full.length){ ti++; ci = 0; }
+    }
+    scrollEnd();
+    if (si >= steps.length){ done(false); return; }
+    raf = setTimeout(tick, 18);
+  };
+  GEN = { raf: 0, done };
+  raf = setTimeout(tick, 18);
+}
+function finishGen(stopped){
+  if (!GEN) return;
+  if (GEN.timer){
+    clearTimeout(GEN.timer); GEN.typing.remove(); GEN = null; setBusy(false);
+    if (stopped) add("bot none", d => d.textContent = "⏹ 답변을 중단했습니다. 궁금한 내용을 다시 입력해 주세요.");
+    return;
+  }
+  GEN.done(stopped);
 }
 
 /* ---------- 관리규약 조문 조회 ---------- */
@@ -414,7 +616,8 @@ function respondEV(q, nq){
   if (!/충전|전기차/.test(nq)) return false;
   const m = nq.match(/(\d{1,2})번?주차장|주차장(\d{1,2})/);
   if (!m){
-    if (/이동형|휴대용|콘센트|태그|서약|규약|제\d+조/.test(nq)) return false;
+    if (/이동형|휴대용|콘센트/.test(nq)){ const it = FAQ.find(f => f.id === "A14"); answer(it); logQ(q, it, 99, true); return true; }
+    if (/태그|서약|규약|제\d+조/.test(nq)) return false;
     const it = FAQ.find(f => f.id === "A20"); answer(it); logQ(q, it, 99, true); return true;
   }
   const n = +(m[1] || m[2]);
@@ -429,10 +632,50 @@ function respondEV(q, nq){
   return true;
 }
 
+/* ---------- 대형폐기물: 품목별 수수료 (bulky.js) ---------- */
+const EWASTE_BIG = ["김치냉장고","냉장고","냉동고","세탁기","탈수기","에어컨","텔레비전","티비","tv","모니터","태양광패널","전기오븐","식기세척기","식기건조기","정수기","냉온수기","자판기","공기청정기","런닝머신","러닝머신","복사기","전자레인지","데스크탑","제습기","의류건조기","건조기","연수기","스타일러","오디오"];
+const EWASTE_SMALL = ["컴퓨터","본체","노트북","프린터","팩스","스피커","가습기","cctv","믹서기","주서기","비디오","빔프로젝터","프로젝터","선풍기","서큘레이터","스캐너","식품건조기","약탕기","게임기","공유기","음식물처리기","다리미","전기밥솥","밥솥","비데","안마기","온수기","전기주전자","커피포트","후라이팬","전기히터","히터","제빵기","족욕기","청소기","커피메이커","커피머신","토스터","토스트기","튀김기","에어프라이어","드라이기","헤어드라이어","휴대폰","핸드폰","전기장판","녹즙기","전자제품"];
+const BULKY_WANT = /버리|버릴|버려|폐기|배출|수거|처리|내놓|스티커|수수료|비용|얼마|요금|가격|금액|신고/;
+const won = n => n.toLocaleString("ko-KR") + "원";
+function respondBulky(q, nq){
+  if (typeof BULKY === "undefined") return false;
+  const t = nq.toLowerCase();
+  if (!BULKY_WANT.test(t) && !/대형폐기물|폐가전|폐가구/.test(t)) return false;
+  // 폐가전(무상수거) 먼저
+  const ew = EWASTE_BIG.concat(EWASTE_SMALL).filter(w => t.includes(w)).sort((a, b) => b.length - a.length)[0];
+  // 수수료 품목: 가장 길게 맞는 이름 (예: '안마의자'가 '의자'보다 우선)
+  let best = null;
+  for (const it of BULKY) for (const k of it.k) if (t.includes(k) && (!best || k.length > best.k.length)) best = {it, k};
+  if (ew && (!best || ew.length >= best.k.length)){
+    const big = EWASTE_BIG.includes(ew);
+    const text = "🔌 " + (/^[a-z]+$/.test(ew) ? ew.toUpperCase() : ew) + " 같은 폐가전은 무료로 수거합니다.\n"
+      + (big ? "· 폐가전 무료 방문수거 1599-0903 (인터넷에서 '폐가전 무상 방문수거' 검색)\n· 수거 기사가 집으로 직접 방문합니다."
+             : "· 5개 미만: 관리사무소에 문의한 뒤 지정 장소에 배출 (단지별 월 1회)\n· 5개 이상이면 폐가전 무료 방문수거 1599-0903")
+      + "\n수수료 스티커는 필요 없습니다.";
+    answer({cat:"대형폐기물", a:text, guide:{href:BULKY_GUIDE, label:"용인시 폐가전 무상수거 안내"}, src:"용인시청 대형폐기물 이용안내"});
+    chips([FAQ.find(f => f.id === "A27")]);
+    logQ(q, {id:"BULKY-가전", q:ew + " 무상수거"}, 99, true);
+    return true;
+  }
+  if (!best) return false;
+  const it = best.it;
+  const lines = it.r.map(r => "· " + r[0] + ": " + won(r[1]));
+  const text = "🛋️ " + it.n + " 대형폐기물 수수료 (용인시)\n" + lines.join("\n")
+    + (it.note && it.note !== "기타 품목" ? "\n※ " + it.note : "")
+    + "\n\n신청은 '빼기' 앱·홈페이지가 가장 간편합니다. 수지구는 화·금요일에 수거하니, 수거일 전날 오후 6시 이후 배출번호를 붙여 내놓으세요."
+    + "\n사진은 용인시 기준표의 예시입니다. 크기가 애매하면 빼기 앱이나 1899-1769로 확인하세요.";
+  const img = it.r[0][2] ? {src: BULKY_IMG + it.r[0][2], alt: it.n + " (용인시 수수료 기준표 사진)"} : null;
+  answer({cat:"대형폐기물", a:text, img, guide:{href:BULKY_SRC, label:"용인시 수수료 기준표 전체 보기"}, src:"용인시청 대형폐기물 수수료 기준표"});
+  chips([FAQ.find(f => f.id === "A27")]);
+  logQ(q, {id:"BULKY", q:it.n + " 수수료"}, 99, true);
+  return true;
+}
+
 function respond(q){
   const nq = q.replace(/\s+/g, "");
   if (respondSmoke(q, nq)) return;
   if (respondEV(q, nq)) return;
+  if (respondBulky(q, nq)) return;
   if (/^(안녕|하이|hi|hello|반가)/i.test(nq)){ add("bot", d => d.textContent = "안녕하세요! 궁금한 생활 정보나 관리규약 내용을 물어보세요."); chips(FAQ.slice(0,5)); return; }
   if (/^(고마워|고맙|감사(합니다|해요)?$|땡큐|thank)/i.test(nq)){ add("bot", d => d.textContent = "도움이 되었다니 다행입니다. 더 궁금한 점이 있으면 언제든 물어보세요."); return; }
   if (respondRule(q)) return;
@@ -440,7 +683,9 @@ function respond(q){
   const top = ranked[0];
   const rules = RuleSearch.search(q, 4), terms = RuleSearch.terms(q);
   const explicit = RULE_EXPLICIT.test(q);
-  const faqOk = top && top.s >= 1.2, ruleOk = rules[0] && rules[0].s >= RULE_MIN;
+  const faqOk = top && top.s >= 1.2;
+  // 글자 한두 개만 겹친 조문(예: "맛집 추천"→추천)은 답으로 쓰지 않는다
+  const ruleOk = rules[0] && rules[0].s >= RULE_MIN && (explicit || rules[0].s >= 15 || RuleSearch.coverage(q, rules[0].a) >= 0.6);
   // 조문 제목이 질문과 딱 맞고(점수 12+), 그 말이 Q&A 답변에 없으면 조문이 더 정확한 답
   const ruleBetter = ruleOk && faqOk && ((rules[0].s >= 20 && top.s < 5) || rules[0].s >= 12 && (() => {
     const tt = RuleSearch.N(rules[0].a.title), fa = RuleSearch.N(top.it.q + top.it.a + top.it.k.join(" "));
@@ -459,6 +704,13 @@ function respond(q){
     if (faqOk) more.push(top.it);
     if (more.length) chips(more);
     logQ(q, { id: rules[0].a.id, q: rules[0].a.title }, rules[0].s, true);
+  } else if (ranked[0].s >= 0.8 || (rules[0] && rules[0].s >= RULE_MIN && RuleSearch.coverage(q, rules[0].a) >= 0.5)){
+    // 딱 맞는 답은 없지만 비슷한 질문이 있으면 되물어 본다
+    const cand = ranked.filter(r => r.s >= 0.8).slice(0, 3).map(r => r.it);
+    const rc = rules.filter(r => r.s >= RULE_MIN && RuleSearch.coverage(q, r.a) >= 0.5).slice(0, cand.length >= 3 ? 1 : 2).map(r => ruleChip(r.a));
+    add("bot suggest", d => d.textContent = "정확히 맞는 답을 찾지 못했어요.\n혹시 아래 내용을 찾으시나요? 눌러서 확인해 보세요.");
+    chips(cand.concat(rc));
+    logQ(q, top && top.s > 0 ? top.it : null, top ? top.s : 0, false);
   } else {
     add("bot none", d => d.textContent = "죄송합니다. 해당 질문의 답변이 아직 등록되어 있지 않습니다.\n" + CONFIG.officeContact + "로 문의해 주세요.\n(남겨주신 질문은 검토 후 안내에 추가됩니다.)");
     chips(FAQ.slice(0,3).concat([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]));
@@ -512,12 +764,92 @@ function up(e){
 }
 $lbs.addEventListener("pointerup", up); $lbs.addEventListener("pointercancel", up);
 
-document.getElementById("f").addEventListener("submit", e => { e.preventDefault(); const v = $q.value; $q.value = ""; ask(v); });
+/* ---------- 홈 화면에 추가 (iOS · Android) ---------- */
+(function(){
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));   // 아이패드는 Mac으로 표시됨
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const IN_APP = [[/KAKAOTALK/i, "카카오톡"], [/NAVER/, "네이버 앱"], [/DaumApps/i, "다음 앱"], [/BAND\//i, "밴드"], [/Instagram/i, "인스타그램"], [/FBAN|FBAV/i, "페이스북"], [/Line\//i, "라인"]];
+  const inApp = (IN_APP.find(([re]) => re.test(ua)) || [])[1] || (isAndroid && /; wv\)/.test(ua) ? "앱" : "");
+  const force = /[?&]install=(ios|android)/.exec(location.search);       // 데스크톱 시험용
+  const os = force ? force[1] : isIOS ? "ios" : isAndroid ? "android" : "";
+  const $inst = document.getElementById("inst"), $ig = document.getElementById("ig"), $igb = document.getElementById("igb");
+  const URL_ = location.origin + location.pathname;
+  let deferred = null;
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", () => { $inst.hidden = true; closeIG(); deferred = null; });
+  if (!os || standalone) return;           // PC이거나 이미 홈 화면 앱으로 열었으면 버튼 숨김
+  $inst.hidden = false;
+
+  const SHARE = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V11"/></svg></span>';
+  const PLUS = '<span class="ico">+</span>', DOTS = '<span class="ico">⋯</span>', KEBAB = '<span class="ico">⋮</span>', MENU = '<span class="ico">≡</span>';
+  function openIG(html){ $igb.innerHTML = html; $ig.hidden = false; const b = $ig.querySelector(".igbtn"); if (b) b.focus(); }
+  function closeIG(){ $ig.hidden = true; }
+  document.getElementById("igx").onclick = closeIG;
+  $ig.addEventListener("click", e => { if (e.target === $ig) closeIG(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$ig.hidden) closeIG(); });
+  $igb.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "copy"){
+      const done = () => { b.textContent = "✓ 주소를 복사했어요"; };
+      (navigator.clipboard ? navigator.clipboard.writeText(URL_) : Promise.reject()).then(done, () => { prompt("아래 주소를 길게 눌러 복사하세요", URL_); });
+    }
+    if (b.dataset.act === "install" && deferred){
+      deferred.prompt(); deferred.userChoice.then(r => { if (r.outcome === "accepted"){ $inst.hidden = true; closeIG(); } deferred = null; });
+    }
+  });
+
+  function guide(){
+    const copyBtn = '<button type="button" class="igbtn sub" data-act="copy">챗봇 주소 복사</button>';
+    if (inApp){
+      if (os === "android"){
+        const chrome = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+        const ext = /KAKAOTALK/i.test(ua) ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(URL_) : chrome;
+        return '<p class="note">지금은 <b>' + inApp + '</b> 안에서 열려 있어 홈 화면에 바로 추가할 수 없어요. 크롬(Chrome) 같은 인터넷 앱에서 열어 주세요.</p>'
+          + '<a class="igbtn" href="' + ext + '">' + (/KAKAOTALK/i.test(ua) ? '기본 브라우저로 열기' : '크롬으로 열기') + '</a>'
+          + '<ol style="margin-top:12px"><li>크롬에서 열리면 오른쪽 위 <b>홈 추가</b> 버튼을 다시 누르세요.</li><li>열리지 않으면 ' + KEBAB + ' 메뉴에서 <b>다른 브라우저로 열기</b>를 고르세요.</li></ol>' + copyBtn;
+      }
+      const kakao = /KAKAOTALK/i.test(ua) ? '<a class="igbtn" href="kakaotalk://web/openExternal?url=' + encodeURIComponent(URL_) + '">Safari로 열기</a>' : "";
+      return '<p class="note">지금은 <b>' + inApp + '</b> 안에서 열려 있어 홈 화면에 바로 추가할 수 없어요. <b>Safari</b>에서 열어 주세요.</p>' + kakao
+        + '<ol><li>화면 아래나 위의 ' + DOTS + ' 또는 ' + SHARE + ' 버튼을 누르세요.</li><li><b>Safari로 열기</b>(또는 기본 브라우저로 열기)를 고르세요.</li><li>Safari에서 오른쪽 위 <b>홈 추가</b> 버튼을 다시 누르세요.</li></ol>'
+        + '<p class="note">메뉴가 없으면 주소를 복사해 Safari 주소창에 붙여넣어 주세요.</p>' + copyBtn;
+    }
+    if (os === "ios"){
+      const safari = !/CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua);
+      return '<ol>'
+        + (safari
+          ? '<li>화면 아래(아이패드는 위)의 공유 버튼 ' + SHARE + '을 누르세요. 버튼이 안 보이면 ' + DOTS + '를 먼저 누르세요.</li>'
+          : '<li>주소창 옆의 공유 버튼 ' + SHARE + '을 누르세요. (' + DOTS + ' 메뉴 안에 있을 수도 있어요)</li>')
+        + '<li>목록을 위로 올려 ' + PLUS + ' <b>홈 화면에 추가</b>를 누르세요.</li>'
+        + '<li>이름이 <b>신봉자이1차 챗봇</b>인지 확인하고 오른쪽 위 <b>추가</b>를 누르세요.</li></ol>'
+        + '<p class="note">홈 화면에 생긴 아이콘을 누르면 주소창 없이 앱처럼 열려요.</p>';
+    }
+    // android
+    if (deferred) return '<p class="note">아래 버튼을 누르고 <b>설치</b>(또는 추가)를 누르면 홈 화면에 아이콘이 생겨요.</p><button type="button" class="igbtn" data-act="install">홈 화면에 추가하기</button>';
+    if (/SamsungBrowser/i.test(ua)) return '<ol><li>화면 아래 ' + MENU + ' 메뉴를 누르세요.</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요.</li><li>이름을 확인하고 <b>추가</b>를 누르세요.</li></ol>';
+    return '<ol><li>오른쪽 위 ' + KEBAB + ' 메뉴를 누르세요.</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요.</li><li><b>설치</b>(또는 추가)를 누르세요.</li></ol>'
+      + '<p class="note">메뉴에 없으면 크롬(Chrome) 앱에서 열어 다시 시도해 주세요.</p>';
+  }
+  $inst.onclick = () => {
+    if (os === "android" && !inApp && deferred){ deferred.prompt(); deferred.userChoice.then(r => { if (r.outcome === "accepted") $inst.hidden = true; deferred = null; }); return; }
+    openIG(guide());
+  };
+})();
+
+document.getElementById("f").addEventListener("submit", e => {
+  e.preventDefault();
+  if (GEN){ finishGen(true); $q.focus(); return; }   // 답변 생성 중이면 ■ = 중단
+  const v = $q.value; $q.value = ""; syncSend(); ask(v);
+});
+$q.addEventListener("input", syncSend); syncSend();
 
 const AI_NOTICE = CONFIG.usesGenAI
   ? "[안내] 이 서비스는 생성형 인공지능(AI)을 기반으로 답변합니다. AI 답변은 부정확할 수 있으니 중요한 사항은 관리사무소에 확인하세요."
   : "[안내] 이 챗봇은 관리사무소가 등록한 Q&A에서 답을 찾아 보여주는 자동응답 서비스이며, 생성형 AI를 사용하지 않습니다. 답변은 참고용이며 정확한 내용은 관리사무소에 확인하세요.";
-document.getElementById("notice").textContent = (CONFIG.usesGenAI ? "생성형 AI 기반 · " : "") + "질문은 개선을 위해 기록됩니다 · 개인정보 입력 금지";
+document.getElementById("notice").textContent = (CONFIG.usesGenAI ? "생성형 AI 기반 · " : "") + "단순 참고용이며 법적 효력 없음 · 개인정보 입력 금지";
 add("bot", d => d.textContent = "안녕하세요! " + CONFIG.aptName + " 생활안내 챗봇입니다.\n관리비, 이사, 층간소음, 반려동물, 공사 신고 등을 물어보세요.\n\n📖 관리규약도 찾아볼 수 있어요.\n· 조문 번호: '제90조', '78조'\n· 주제: '층간소음 규약', '동대표 임기', '관리비 연체료'\n(안내 기준일: " + CONFIG.updated + " · 관리규약 " + RULES.version + ")\n\n" + AI_NOTICE);
 chips(FAQ.slice(0,5).concat([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]));
 </script>

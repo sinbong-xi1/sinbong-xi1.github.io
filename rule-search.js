@@ -95,7 +95,17 @@ const RuleSearch = (() => {
     return { paras: pick.map(i => paras[i]), partial: pick.length < paras.length };
   }
 
-  return { N, terms, search, direct, chapter, annex, snippet, byId,
+  /* 질문 핵심어(동의어 포함) 중 조문에 실제로 들어 있는 비율 0~1 */
+  function coverage(q, art){
+    const core = terms(q).filter(x => x.w >= 0.8); if (!core.length) return 1;
+    const hay = N(art.title + art.text);
+    const has = t => hay.includes(t) || (t.length >= 3 && hay.includes(t.slice(0, -1))) || (SYN[t] || []).some(s => hay.includes(N(s)));
+    const keys = core.filter(x => x.w === 1);
+    const list = keys.length ? keys : core;
+    return list.filter(x => has(x.t)).length / list.length;
+  }
+
+  return { N, terms, search, direct, chapter, annex, snippet, byId, coverage,
     articlesOf: no => arts.filter(a => a.ch === no) };
 })();
 if (typeof module !== "undefined") module.exports = RuleSearch;
