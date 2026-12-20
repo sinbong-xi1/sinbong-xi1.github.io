@@ -906,9 +906,9 @@ $q.addEventListener("input", syncSend); syncSend();
 
 const AI_NOTICE = CONFIG.usesGenAI
   ? "[안내] 이 서비스는 생성형 인공지능(AI)을 기반으로 답변합니다. AI 답변은 부정확할 수 있으니 중요한 사항은 관리사무소에 확인하세요."
-  : "[안내] 이 챗봇은 관리사무소가 등록한 Q&A에서 답을 찾아 보여주는 자동응답 서비스이며, 생성형 AI를 사용하지 않습니다. 답변은 참고용이며 정확한 내용은 관리사무소에 확인하세요.";
+  : "[안내] 이 챗봇은 입주민들이 자주묻는질문을 응답하는 서비스며, 생성형 AI를 사용하지 않습니다. 답변은 참고용이며 정확한 내용은 관리사무소에 확인하세요.";
 document.getElementById("notice").textContent = (CONFIG.usesGenAI ? "생성형 AI 기반 · " : "") + "단순 참고용이며 법적 효력 없음 · 개인정보 입력 금지";
 add("bot", d => d.textContent = "안녕하세요!\n" + CONFIG.aptName + " 생활안내 챗봇입니다.\n재활용, 대형폐기물, 전기차 충전기 위치 등 다양한 정보를 제공합니다.\n\n📖 관리규약도 찾아볼 수 있어요.\n· 조문 번호: '제90조', '78조'\n· 주제: '층간소음 규약', '동대표 임기'\n· 기준: 관리규약 2025. 12. 17. 제13차\n\n" + AI_NOTICE);
-chips(FAQ.slice(0,5).concat([{ label: "관리규약 목차", q: "관리규약 목차", rule: true }]));
+chips(FAQ.slice(0,5));   // 관리규약 목차는 규약 질문·도움말·미응답 때만 보여 준다
 </script>
 </body>
