@@ -29,7 +29,8 @@
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   /* 홈 화면 추가 */
-  .app>header{position:relative;padding-left:78px;padding-right:78px}
+  /* iOS 26: 맨 위에 붙은 고정(sticky/fixed) 헤더는 흐림 대신 헤더 색으로 상단을 채운다 */
+  .app>header{position:sticky;top:0;z-index:20;padding-left:78px;padding-right:78px}
   #inst{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 7px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--pri);font-size:12.5px;font-weight:600;cursor:pointer}
   #inst svg{width:18px;height:18px}
   #inst:active{transform:translateY(-50%) scale(.95)}
